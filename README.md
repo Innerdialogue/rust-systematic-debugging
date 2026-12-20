@@ -1,6 +1,45 @@
 # rust-systematic-debugging
 
-A portable AI agent skill for systematic Rust runtime debugging and bug diagnosis. It covers panics, failing or flaky tests, logic regressions, async hangs and `unsafe`/Miri workflows, and enforces a reproduce → isolate → diagnose → fix & verify loop: the root cause is reproduced and isolated with evidence before any fix is proposed.
+A portable AI agent skill (`SKILL.md`) for systematic Rust runtime debugging and bug diagnosis. It enforces a **reproduce → isolate → diagnose → fix & verify** loop so coding agents reproduce and isolate the root cause with evidence before editing production code.
+
+## When to use this skill
+
+Use this skill when Rust code already compiles but misbehaves at runtime, including:
+
+- **Panics and crashes:** overflow, unwrap, index, or assertion panics diagnosed with `RUST_BACKTRACE=1` / `RUST_BACKTRACE=full` and debug vs `--release` checks.
+- **Failing or flaky `cargo test` runs:** deterministic regression reproductions, shared-state interference, ordering bugs, and timing-sensitive failures.
+- **Logic regressions:** narrowing down regressions with `git bisect`, `cargo bisect-rustc`, or feature-flag isolation.
+- **Async hangs and deadlocks:** blocking inside async tasks, holding locks across `.await`, task starvation, and `tokio-console` diagnostics.
+- **Suspected `unsafe` or UB issues:** targeted checks with `miri` and sanitizers where applicable.
+
+For compile-time, borrow-checker, lifetime, or trait-bound errors, use a compiler-fix workflow instead.
+
+## What's inside
+
+| Path | Purpose |
+| --- | --- |
+| [`SKILL.md`](SKILL.md) | Core agent workflow, reproduction gates, hypothesis rules, and verification reporting |
+| [`references/rust-debugging-playbook.md`](references/rust-debugging-playbook.md) | Rust-specific debugging playbooks (panics, flaky tests, async hangs, `git bisect`, `miri`) |
+| [`fixtures/verify.sh`](fixtures/verify.sh) | Verification runner checking expected failing repros separately from passing fixes |
+| [`fixtures/README.md`](fixtures/README.md) | Individual fixture crates, manual commands, and expected outputs |
+| [`.github/workflows/ci.yml`](.github/workflows/ci.yml) | Read-only CI (`contents: read`) validating `SKILL.md` frontmatter and running `fixtures/verify.sh` |
+
+## Quick install
+
+Clone or copy this repository as `rust-systematic-debugging` into your coding agent's skills directory (keeping `SKILL.md`, `references/`, and `fixtures/` together):
+
+```sh
+# Generic / shared agents directory
+git clone https://github.com/Innerdialogue/rust-systematic-debugging.git .agents/skills/rust-systematic-debugging
+
+# Claude Code
+git clone https://github.com/Innerdialogue/rust-systematic-debugging.git .claude/skills/rust-systematic-debugging
+
+# Cursor
+git clone https://github.com/Innerdialogue/rust-systematic-debugging.git .cursor/skills/rust-systematic-debugging
+```
+
+Or point your agent directly at [`SKILL.md`](SKILL.md) and describe the Rust runtime bug.
 
 ## Repository layout
 
@@ -22,12 +61,6 @@ rust-systematic-debugging/
 ├── LICENSE
 └── .gitignore
 ```
-
-## Usage
-
-1. Make the skill available to your coding agent by pointing the agent at this repository's `SKILL.md`, or by cloning or copying this repository as `rust-systematic-debugging` inside your agent's skills directory.
-2. Keep `references/` and `fixtures/` alongside `SKILL.md`, because `SKILL.md` links to files in both folders.
-3. Describe the Rust runtime problem. `SKILL.md` lists when this skill applies and when another skill should be used instead (for example, compiler or borrow-checker errors).
 
 ## Prerequisites
 
